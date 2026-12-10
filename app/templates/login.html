@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>{% include "_head.html" %}<title>Login | AutoCenter Express</title></head>
+<body class="bg-[#F8FAFC] min-h-screen flex flex-col items-center justify-center p-4">
+  <span class="text-xs bg-brand text-white px-3 py-1 rounded mb-4">AutoCenter Express | Projeto Técnico SENAI-SP</span>
+  <div class="w-full max-w-sm bg-white rounded-lg shadow border-t-4 border-brand p-6">
+    <h1 class="text-2xl font-bold text-navy mb-1">AutoCenter Express</h1>
+    <p class="text-sm text-slate-500 mb-5">Acesse o sistema de gestão</p>
+    {% if expired %}<div class="mb-4 p-3 rounded bg-amber-100 text-amber-800 text-sm">Sessão expirada. Faça login novamente.</div>{% endif %}
+    {% if erro %}<div class="mb-4 p-3 rounded bg-red-100 text-red-800 text-sm">{{ erro }}</div>{% endif %}
+    <form method="post" action="/login" class="space-y-4">
+      <div><label class="block text-sm font-medium mb-1">E-mail</label>
+        <input type="email" name="email" required class="w-full border rounded px-3 py-2"></div>
+      <div><label class="block text-sm font-medium mb-1">Senha</label>
+        <input type="password" name="senha" required class="w-full border rounded px-3 py-2"></div>
+      <button class="w-full bg-brand hover:bg-red-700 text-white font-semibold py-2 rounded">Entrar</button>
+    </form>
+  </div>
+</body>
+</html>

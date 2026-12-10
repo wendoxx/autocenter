@@ -1,0 +1,21 @@
+# Teste local: PostgreSQL local + app. Em produção o banco é o Supabase.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: autocenter
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+  web:
+    build: .
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/autocenter
+      DB_SSLMODE: disable
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db

@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>{% include "_head.html" %}<title>{% block title %}{% endblock %} | AutoCenter Express</title></head>
+<body class="bg-[#F8FAFC] text-slate-800 min-h-screen">
+<header class="bg-navy text-white">
+  <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex flex-wrap items-center gap-3">
+      <span class="font-bold text-lg">AutoCenter Express</span>
+      <span class="text-xs bg-brand px-2 py-1 rounded">AutoCenter Express | Projeto Técnico SENAI-SP</span>
+    </div>
+    <div class="flex flex-wrap items-center gap-4 text-sm">
+      <span>{{ user.nome }} · {{ user.email }}</span>
+      <span>Sessão expira em <b id="timer">--:--</b></span>
+      <form method="post" action="/logout"><button class="bg-brand hover:bg-red-700 px-3 py-1 rounded font-semibold">Sair</button></form>
+    </div>
+  </div>
+  <nav class="bg-slate-800">
+    <div class="max-w-6xl mx-auto px-4 flex gap-6 text-sm">
+      {% for key, label in [('dashboard','Dashboard'),('clientes','Clientes'),('veiculos','Veículos'),('agendamentos','Agendamentos')] %}
+      <a href="/{{ key }}" class="py-2 border-b-2 {{ 'border-brand font-semibold' if active == key else 'border-transparent hover:border-slate-400' }}">{{ label }}</a>
+      {% endfor %}
+    </div>
+  </nav>
+</header>
+<main class="max-w-6xl mx-auto px-4 py-6">{% block content %}{% endblock %}</main>
+<script>
+const EXP = {{ user.exp }} * 1000;
+(function tick() {
+  const r = Math.floor((EXP - Date.now()) / 1000);
+  if (r <= 0) { location.href = '/login?expired=1'; return; }
+  document.getElementById('timer').textContent =
+    String(Math.floor(r / 60)).padStart(2, '0') + ':' + String(r % 60).padStart(2, '0');
+  setTimeout(tick, 1000);
+})();
+function esc(s) { return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function msgErro(d) {
+  if (!d) return 'Erro inesperado.';
+  if (typeof d.detail === 'string') return d.detail;
+  if (Array.isArray(d.detail)) return d.detail.map(e => (e.msg || '').replace('Value error, ', '')).join(' | ');
+  return 'Erro inesperado.';
+}
+async function api(url, method, body) {
+  const r = await fetch(url, { method: method || 'GET', credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  if (r.status === 401) { location.href = '/login?expired=1'; throw new Error('Sessão expirada'); }
+  let data = null; try { data = await r.json(); } catch (e) {}
+  if (!r.ok) throw new Error(msgErro(data));
+  return data;
+}
+</script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

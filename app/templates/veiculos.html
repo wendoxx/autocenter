@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Veículos{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-navy mb-4">Veículos</h1>
+<form id="form" class="bg-white rounded-lg shadow p-4 mb-6 grid md:grid-cols-6 gap-3 items-end">
+  <div class="md:col-span-2"><label class="text-sm">Proprietário (obrigatório)</label>
+    <select id="cliente_id" required class="w-full border rounded px-3 py-2">
+      <option value="">Selecione um cliente...</option>
+      {% for c in clientes %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
+    </select></div>
+  <div><label class="text-sm">Placa</label><input id="placa" required maxlength="8" placeholder="ABC1D23" class="w-full border rounded px-3 py-2 uppercase"></div>
+  <div><label class="text-sm">Marca</label><input id="marca" required class="w-full border rounded px-3 py-2"></div>
+  <div><label class="text-sm">Modelo</label><input id="modelo" required class="w-full border rounded px-3 py-2"></div>
+  <div><label class="text-sm">Ano</label><input id="ano" type="number" required min="1950" max="2100" class="w-full border rounded px-3 py-2"></div>
+  <div class="md:col-span-6 flex items-center gap-4">
+    <button class="bg-brand hover:bg-red-700 text-white font-semibold px-4 py-2 rounded">Cadastrar veículo</button>
+    <span id="erro" class="text-sm text-red-700"></span>
+  </div>
+</form>
+<div class="bg-white rounded-lg shadow overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-navy text-white text-left"><tr>
+      <th class="p-3">Placa</th><th class="p-3">Marca</th><th class="p-3">Modelo</th><th class="p-3">Ano</th><th class="p-3">Proprietário</th>
+    </tr></thead>
+    <tbody>
+    {% for v in veiculos %}
+      <tr class="border-t"><td class="p-3 font-mono">{{ v.placa }}</td><td class="p-3">{{ v.marca }}</td>
+      <td class="p-3">{{ v.modelo }}</td><td class="p-3">{{ v.ano }}</td><td class="p-3">{{ v.proprietario }}</td></tr>
+    {% else %}
+      <tr><td colspan="5" class="p-4 text-center text-slate-500">Nenhum veículo cadastrado.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const v = id => document.getElementById(id).value;
+  try {
+    await api('/api/veiculos', 'POST', { cliente_id: Number(v('cliente_id')), placa: v('placa'),
+      marca: v('marca'), modelo: v('modelo'), ano: Number(v('ano')) });
+    location.reload();
+  } catch (e) { document.getElementById('erro').textContent = e.message; }
+});
+</script>
+{% endblock %}

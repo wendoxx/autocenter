@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Clientes{% endblock %}
+{% block content %}
+<div class="flex flex-wrap gap-3 items-center justify-between mb-4">
+  <h1 class="text-2xl font-bold text-navy">Clientes</h1>
+  <div class="flex gap-2">
+    <input id="busca" type="search" placeholder="Filtrar por nome, e-mail, telefone ou CPF" class="border rounded px-3 py-2 w-72">
+    <button onclick="abrir(null)" class="bg-brand hover:bg-red-700 text-white font-semibold px-4 rounded">Novo cliente</button>
+  </div>
+</div>
+<div class="bg-white rounded-lg shadow overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-navy text-white text-left"><tr>
+      <th class="p-3">Nome</th><th class="p-3">CPF</th><th class="p-3">Telefone</th><th class="p-3">E-mail</th><th class="p-3"></th>
+    </tr></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+
+<dialog id="dlg" class="rounded-lg p-6 w-full max-w-md shadow-xl">
+  <h2 id="dlgTitulo" class="text-lg font-bold text-navy mb-3"></h2>
+  <form id="form" class="space-y-3">
+    <input type="hidden" id="f_id">
+    <div><label class="text-sm">Nome</label><input id="f_nome" required class="w-full border rounded px-3 py-2"></div>
+    <div><label class="text-sm">CPF</label><input id="f_cpf" required maxlength="14" placeholder="000.000.000-00" class="w-full border rounded px-3 py-2"></div>
+    <div><label class="text-sm">Telefone</label><input id="f_tel" required class="w-full border rounded px-3 py-2"></div>
+    <div><label class="text-sm">E-mail</label><input id="f_email" type="email" required class="w-full border rounded px-3 py-2"></div>
+    <p id="erro" class="text-sm text-red-700"></p>
+    <div class="flex justify-end gap-2">
+      <button type="button" onclick="dlg.close()" class="px-4 py-2 border rounded">Cancelar</button>
+      <button class="px-4 py-2 bg-brand hover:bg-red-700 text-white font-semibold rounded">Salvar</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script>
+const $ = id => document.getElementById(id);
+let cache = {}, timer;
+async function carregar() {
+  try {
+    const lista = await api('/api/clientes?q=' + encodeURIComponent($('busca').value));
+    cache = {}; lista.forEach(c => cache[c.id] = c);
+    $('tbody').innerHTML = lista.map(c => `<tr class="border-t">
+      <td class="p-3">${esc(c.nome)}</td><td class="p-3">${esc(c.cpf_formatado)}</td>
+      <td class="p-3">${esc(c.telefone)}</td><td class="p-3">${esc(c.email)}</td>
+      <td class="p-3 text-right"><button onclick="abrir(${c.id})" class="text-brand font-semibold">Editar</button></td></tr>`).join('')
+      || '<tr><td colspan="5" class="p-4 text-center text-slate-500">Nenhum cliente encontrado.</td></tr>';
+  } catch (e) { $('tbody').innerHTML = `<tr><td colspan="5" class="p-4 text-red-700">${esc(e.message)}</td></tr>`; }
+}
+$('busca').addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(carregar, 150); });
+$('f_cpf').addEventListener('input', e => {
+  const d = e.target.value.replace(/\D/g, '').slice(0, 11);
+  e.target.value = d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+});
+function abrir(id) {
+  const c = id ? cache[id] : { id: '', nome: '', cpf_formatado: '', telefone: '', email: '' };
+  $('dlgTitulo').textContent = id ? 'Editar cliente' : 'Novo cliente';
+  $('f_id').value = c.id; $('f_nome').value = c.nome; $('f_cpf').value = c.cpf_formatado;
+  $('f_tel').value = c.telefone; $('f_email').value = c.email; $('erro').textContent = '';
+  $('dlg').showModal();
+}
+$('form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const id = $('f_id').value;
+  const corpo = { nome: $('f_nome').value, cpf: $('f_cpf').value, telefone: $('f_tel').value, email: $('f_email').value };
+  try {
+    await api(id ? '/api/clientes/' + id : '/api/clientes', id ? 'PUT' : 'POST', corpo);
+    $('dlg').close(); carregar();
+  } catch (e) { $('erro').textContent = e.message; }
+});
+carregar();
+</script>
+{% endblock %}

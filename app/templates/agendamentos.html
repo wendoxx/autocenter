@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block title %}Agendamentos{% endblock %}
+{% block content %}
+<div class="flex items-center justify-between mb-4">
+  <h1 class="text-2xl font-bold text-navy">Agendamentos</h1>
+  <button onclick="document.getElementById('dlgNovo').showModal()" class="bg-brand hover:bg-red-700 text-white font-semibold px-4 py-2 rounded">Novo agendamento</button>
+</div>
+<div class="bg-white rounded-lg shadow overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-navy text-white text-left"><tr>
+      <th class="p-3">Data/Hora</th><th class="p-3">Cliente</th><th class="p-3">Veículo</th><th class="p-3">Serviço</th><th class="p-3">Status</th><th class="p-3"></th>
+    </tr></thead>
+    <tbody>
+    {% for a in itens %}
+      <tr class="border-t align-top">
+        <td class="p-3 whitespace-nowrap font-semibold">{{ a.data_hora.strftime('%d/%m/%Y %H:%M') }}</td>
+        <td class="p-3">{{ a.nome }}<br><span class="text-slate-500">CPF {{ a.cpf }}<br>{{ a.telefone }} · {{ a.email }}</span></td>
+        <td class="p-3">{{ a.marca }} {{ a.modelo }} ({{ a.ano }})<br><span class="font-mono text-slate-500">{{ a.placa }}</span></td>
+        <td class="p-3">{{ a.servico }}</td>
+        <td class="p-3"><span class="px-2 py-1 rounded bg-slate-100">{{ a.status }}</span></td>
+        <td class="p-3 text-right"><button class="text-brand font-semibold"
+          onclick="reag({{ a.id }}, '{{ a.data_hora.strftime('%Y-%m-%dT%H:%M') }}')">Reagendar</button></td>
+      </tr>
+    {% else %}
+      <tr><td colspan="6" class="p-4 text-center text-slate-500">Nenhum agendamento.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<dialog id="dlgReag" class="rounded-lg p-6 w-full max-w-sm shadow-xl">
+  <h2 class="text-lg font-bold text-navy mb-3">Reagendar</h2>
+  <input type="hidden" id="r_id">
+  <input id="r_data" type="datetime-local" class="w-full border rounded px-3 py-2 mb-3">
+  <p id="r_erro" class="text-sm text-red-700 mb-2"></p>
+  <div class="flex justify-end gap-2">
+    <button onclick="dlgReag.close()" class="px-4 py-2 border rounded">Cancelar</button>
+    <button onclick="salvarReag()" class="px-4 py-2 bg-brand hover:bg-red-700 text-white font-semibold rounded">Salvar</button>
+  </div>
+</dialog>
+
+<dialog id="dlgNovo" class="rounded-lg p-6 w-full max-w-md shadow-xl">
+  <h2 class="text-lg font-bold text-navy mb-3">Novo agendamento</h2>
+  <form id="formNovo" class="space-y-3">
+    <div><label class="text-sm">Cliente</label>
+      <select id="n_cliente" required class="w-full border rounded px-3 py-2">
+        <option value="">Selecione...</option>
+        {% for c in clientes %}<option value="{{ c.id }}">{{ c.nome }}</option>{% endfor %}
+      </select></div>
+    <div><label class="text-sm">Veículo</label>
+      <select id="n_veiculo" required class="w-full border rounded px-3 py-2"><option value="">Selecione um cliente primeiro</option></select></div>
+    <div><label class="text-sm">Data e hora</label><input id="n_data" type="datetime-local" required class="w-full border rounded px-3 py-2"></div>
+    <div><label class="text-sm">Serviço</label><input id="n_servico" required class="w-full border rounded px-3 py-2"></div>
+    <p id="n_erro" class="text-sm text-red-700"></p>
+    <div class="flex justify-end gap-2">
+      <button type="button" onclick="dlgNovo.close()" class="px-4 py-2 border rounded">Cancelar</button>
+      <button class="px-4 py-2 bg-brand hover:bg-red-700 text-white font-semibold rounded">Agendar</button>
+    </div>
+  </form>
+</dialog>
+{% endblock %}
+{% block scripts %}
+<script>
+const VEICULOS = {{ veiculos|tojson }};
+const $ = id => document.getElementById(id);
+function reag(id, valor) { $('r_id').value = id; $('r_data').value = valor; $('r_erro').textContent = ''; $('dlgReag').showModal(); }
+async function salvarReag() {
+  try { await api('/api/agendamentos/' + $('r_id').value + '/reagendar', 'PUT', { data_hora: $('r_data').value }); location.reload(); }
+  catch (e) { $('r_erro').textContent = e.message; }
+}
+$('n_cliente').addEventListener('change', e => {
+  const lista = VEICULOS.filter(v => String(v.cliente_id) === e.target.value);
+  $('n_veiculo').innerHTML = lista.length
+    ? lista.map(v => `<option value="${v.id}">${esc(v.placa)} - ${esc(v.marca)} ${esc(v.modelo)}</option>`).join('')
+    : '<option value="">Cliente sem veículos</option>';
+});
+$('formNovo').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  try {
+    await api('/api/agendamentos', 'POST', { cliente_id: Number($('n_cliente').value),
+      veiculo_id: Number($('n_veiculo').value), data_hora: $('n_data').value, servico: $('n_servico').value });
+    location.reload();
+  } catch (e) { $('n_erro').textContent = e.message; }
+});
+</script>
+{% endblock %}
