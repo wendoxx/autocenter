@@ -58,3 +58,4 @@ Copie `.env.example` para `.env` (uso local) e configure na Vercel:
 - **Veículos** (vínculo obrigatório validado no backend): `routes/veiculos.py`
 - **Agendamentos** (INNER JOIN, `ORDER BY EXTRACT(MONTH ...)`, reagendamento, bloqueio de horário duplicado): `routes/agendamentos.py`
 # autocenter-express
+# autocenter
