@@ -1,11 +1,14 @@
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse, RedirectResponse
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 from app.routes import agendamentos, auth, clientes, dashboard, veiculos
 from app.security import COOKIE_NAME, AuthRedirect
 
 app = FastAPI(title="AutoCenter Express", docs_url=None, redoc_url=None)
 
+app.mount("/static", StaticFiles(directory=str(Path(__file__).parent / "static")), name="static")
 
 @app.exception_handler(AuthRedirect)
 async def auth_redirect(request: Request, exc: AuthRedirect):
