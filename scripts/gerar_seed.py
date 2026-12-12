@@ -9,8 +9,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.security import cifrar_cpf, hash_senha  # noqa: E402
 
 SENHA = "Senai@2026"
-usuarios = [("Administrador", "admin@autocenter.com"), ("Ana Atendente", "atendente@autocenter.com"),
-            ("Gerente Geral", "gerente@autocenter.com")]
+usuarios = [("Administrador", "admin@autocenter.com", "admin"), ("Ana Atendente", "atendente@autocenter.com", "atendente"),
+            ("Gerente Geral", "gerente@autocenter.com", "admin")]
 clientes = [("João Pereira", "52998224725", "(11) 98765-4321", "joao.pereira@email.com"),
             ("Mariana Souza", "11144477735", "(11) 97654-3210", "mariana.souza@email.com"),
             ("Carlos Almeida", "12345678909", "(19) 99876-5432", "carlos.almeida@email.com"),
@@ -31,7 +31,8 @@ CREATE TABLE usuarios (
     id          SERIAL PRIMARY KEY,
     nome        VARCHAR(120) NOT NULL,
     email       VARCHAR(150) UNIQUE NOT NULL,
-    senha_hash  TEXT NOT NULL            -- bcrypt (hash unidirecional)
+    senha_hash  TEXT NOT NULL,           -- bcrypt (hash unidirecional)
+    perfil      VARCHAR(20) NOT NULL DEFAULT 'atendente' CHECK (perfil IN ('admin', 'atendente'))
 );
 
 CREATE TABLE clientes (
@@ -63,8 +64,8 @@ CREATE TABLE agendamentos (
 -- Carga inicial (seed)
 """
 q = lambda s: "'" + str(s).replace("'", "''") + "'"
-out = [DDL, "INSERT INTO usuarios (nome, email, senha_hash) VALUES"]
-out.append(",\n".join(f"  ({q(n)}, {q(e)}, {q(hash_senha(SENHA))})" for n, e in usuarios) + ";\n")
+out = [DDL, "INSERT INTO usuarios (nome, email, senha_hash, perfil) VALUES"]
+out.append(",\n".join(f"  ({q(n)}, {q(e)}, {q(hash_senha(SENHA))}, {q(pf)})" for n, e, pf in usuarios) + ";\n")
 out.append("INSERT INTO clientes (nome, cpf_criptografado, telefone, email) VALUES")
 out.append(",\n".join(f"  ({q(n)}, {q(cifrar_cpf(c))}, {q(t)}, {q(e)})" for n, c, t, e in clientes) + ";\n")
 out.append("INSERT INTO veiculos (cliente_id, placa, marca, modelo, ano) VALUES")
