@@ -10,14 +10,16 @@
       <span class="text-xs bg-brand px-2 py-1 rounded">AutoCenter Express | Projeto Técnico SENAI-SP</span>
     </div>
     <div class="flex flex-wrap items-center gap-4 text-sm">
-      <span>{{ user.nome }} · {{ user.email }}</span>
+      <span>{{ user.nome }} · {{ user.email }} ({{ user.perfil }})</span>
       <span>Sessão expira em <b id="timer">--:--</b></span>
       <form method="post" action="/logout"><button class="bg-brand hover:bg-red-700 px-3 py-1 rounded font-semibold">Sair</button></form>
     </div>
   </div>
   <nav class="bg-slate-800">
     <div class="max-w-6xl mx-auto px-4 flex gap-6 text-sm">
-      {% for key, label in [('dashboard','Dashboard'),('clientes','Clientes'),('veiculos','Veículos'),('agendamentos','Agendamentos')] %}
+      {% set menu = [('dashboard','Dashboard'),('clientes','Clientes'),('veiculos','Veículos'),('agendamentos','Agendamentos')] %}
+      {% if user.perfil == 'admin' %}{% set menu = menu + [('usuarios','Usuários')] %}{% endif %}
+      {% for key, label in menu %}
       <a href="/{{ key }}" class="py-2 border-b-2 {{ 'border-brand font-semibold' if active == key else 'border-transparent hover:border-slate-400' }}">{{ label }}</a>
       {% endfor %}
     </div>

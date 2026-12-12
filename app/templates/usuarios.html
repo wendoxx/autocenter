@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Usuários{% endblock %}
+{% block content %}
+<h1 class="text-2xl font-bold text-navy mb-1">Usuários do sistema</h1>
+<p class="text-sm text-slate-500 mb-4">Área exclusiva do administrador: cadastro de funcionários e contas de acesso.</p>
+<form id="form" class="bg-white rounded-lg shadow p-4 mb-6 grid md:grid-cols-5 gap-3 items-end">
+  <div><label class="text-sm">Nome</label><input id="nome" required class="w-full border rounded px-3 py-2"></div>
+  <div><label class="text-sm">E-mail</label><input id="email" type="email" required class="w-full border rounded px-3 py-2"></div>
+  <div><label class="text-sm">Senha inicial (mín. 8)</label><input id="senha" type="password" required minlength="8" class="w-full border rounded px-3 py-2"></div>
+  <div><label class="text-sm">Perfil</label>
+    <select id="perfil" class="w-full border rounded px-3 py-2">
+      <option value="atendente">Atendente</option><option value="admin">Administrador</option>
+    </select></div>
+  <button class="bg-brand hover:bg-red-700 text-white font-semibold px-4 py-2 rounded">Criar conta</button>
+  <p id="erro" class="md:col-span-5 text-sm text-red-700"></p>
+</form>
+<div class="bg-white rounded-lg shadow overflow-x-auto">
+  <table class="w-full text-sm">
+    <thead class="bg-navy text-white text-left"><tr>
+      <th class="p-3">Nome</th><th class="p-3">E-mail</th><th class="p-3">Perfil</th>
+    </tr></thead>
+    <tbody>
+    {% for u in usuarios %}
+      <tr class="border-t"><td class="p-3">{{ u.nome }}</td><td class="p-3">{{ u.email }}</td>
+      <td class="p-3"><span class="px-2 py-1 rounded {{ 'bg-red-100 text-red-800' if u.perfil == 'admin' else 'bg-slate-100' }}">{{ u.perfil }}</span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>
+document.getElementById('form').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  const v = id => document.getElementById(id).value;
+  try {
+    await api('/api/usuarios', 'POST', { nome: v('nome'), email: v('email'), senha: v('senha'), perfil: v('perfil') });
+    location.reload();
+  } catch (e) { document.getElementById('erro').textContent = e.message; }
+});
+</script>
+{% endblock %}
