@@ -17,19 +17,66 @@
 <div class="bg-white rounded-lg shadow overflow-x-auto">
   <table class="w-full text-sm">
     <thead class="bg-navy text-white text-left"><tr>
-      <th class="p-3">Nome</th><th class="p-3">E-mail</th><th class="p-3">Perfil</th>
+      <th class="p-3">Nome</th><th class="p-3">E-mail</th><th class="p-3">Perfil</th><th class="p-3"></th>
     </tr></thead>
     <tbody>
     {% for u in usuarios %}
       <tr class="border-t"><td class="p-3">{{ u.nome }}</td><td class="p-3">{{ u.email }}</td>
-      <td class="p-3"><span class="px-2 py-1 rounded {{ 'bg-red-100 text-red-800' if u.perfil == 'admin' else 'bg-slate-100' }}">{{ u.perfil }}</span></td></tr>
+      <td class="p-3"><span class="px-2 py-1 rounded {{ 'bg-red-100 text-red-800' if u.perfil == 'admin' else 'bg-slate-100' }}">{{ u.perfil }}</span></td>
+      <td class="p-3 text-right whitespace-nowrap">
+        <button onclick="editar({{ u.id }})" class="text-brand font-semibold">Editar</button>
+        {% if u.id != user.id %}<button onclick="excluir({{ u.id }})" class="ml-3 text-slate-600 hover:text-red-700 font-semibold">Excluir</button>{% endif %}
+      </td></tr>
     {% endfor %}
     </tbody>
   </table>
 </div>
+
+<dialog id="dlgEdit" class="rounded-lg p-6 w-full max-w-md shadow-xl">
+  <h2 class="text-lg font-bold text-navy mb-3">Editar conta</h2>
+  <form id="formEdit" class="space-y-3">
+    <input type="hidden" id="e_id">
+    <div><label class="text-sm">Nome</label><input id="e_nome" required class="w-full border rounded px-3 py-2"></div>
+    <div><label class="text-sm">E-mail</label><input id="e_email" type="email" required class="w-full border rounded px-3 py-2"></div>
+    <div><label class="text-sm">Perfil</label>
+      <select id="e_perfil" class="w-full border rounded px-3 py-2">
+        <option value="atendente">Atendente</option><option value="admin">Administrador</option>
+      </select></div>
+    <div><label class="text-sm">Nova senha (deixe em branco para manter)</label>
+      <input id="e_senha" type="password" minlength="8" autocomplete="new-password" class="w-full border rounded px-3 py-2"></div>
+    <p id="e_erro" class="text-sm text-red-700"></p>
+    <div class="flex justify-end gap-2">
+      <button type="button" onclick="dlgEdit.close()" class="px-4 py-2 border rounded">Cancelar</button>
+      <button class="px-4 py-2 bg-brand hover:bg-red-700 text-white font-semibold rounded">Salvar</button>
+    </div>
+  </form>
+</dialog>
 {% endblock %}
 {% block scripts %}
 <script>
+const USUARIOS = {{ usuarios|tojson }}, EU = {{ user.id }};
+const $ = id => document.getElementById(id);
+function editar(id) {
+  const u = USUARIOS.find(x => x.id === id);
+  $('e_id').value = u.id; $('e_nome').value = u.nome; $('e_email').value = u.email;
+  $('e_perfil').value = u.perfil; $('e_senha').value = ''; $('e_erro').textContent = '';
+  $('e_perfil').disabled = (u.id === EU);  // não altera o próprio perfil
+  $('dlgEdit').showModal();
+}
+$('formEdit').addEventListener('submit', async ev => {
+  ev.preventDefault();
+  try {
+    await api('/api/usuarios/' + $('e_id').value, 'PUT', { nome: $('e_nome').value, email: $('e_email').value,
+      perfil: $('e_perfil').value, senha: $('e_senha').value });
+    location.reload();
+  } catch (e) { $('e_erro').textContent = e.message; }
+});
+async function excluir(id) {
+  const u = USUARIOS.find(x => x.id === id);
+  if (!confirm('Excluir a conta de ' + u.nome + '? Esta ação não pode ser desfeita.')) return;
+  try { await api('/api/usuarios/' + id, 'DELETE'); location.reload(); }
+  catch (e) { alert(e.message); }
+}
 document.getElementById('form').addEventListener('submit', async ev => {
   ev.preventDefault();
   const v = id => document.getElementById(id).value;

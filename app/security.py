@@ -90,14 +90,17 @@ def usuario_atual(request: Request) -> dict:
         raise AuthRedirect(True)
     except jwt.InvalidTokenError:
         raise AuthRedirect(False)
-    return {"id": int(p["sub"]), "nome": p["nome"], "email": p["email"],
-            "perfil": p.get("perfil", "atendente"), "exp": p["exp"]}
+    # Confere a conta no banco a cada requisição: conta excluída perde o acesso na hora
+    # e nome, e-mail e perfil sempre refletem o cadastro atual.
+    row = fetch_one("SELECT nome, email, perfil FROM usuarios WHERE id = %s", (int(p["sub"]),))
+    if not row:
+        raise AuthRedirect(False)
+    return {"id": int(p["sub"]), "nome": row["nome"], "email": row["email"],
+            "perfil": row["perfil"], "exp": p["exp"]}
 
 
 def somente_admin(user: dict = Depends(usuario_atual)) -> dict:
-    """Só o perfil admin passa. O perfil é conferido NO BANCO (não apenas no token):
-    se um admin for rebaixado, o bloqueio vale já na próxima requisição."""
-    row = fetch_one("SELECT perfil FROM usuarios WHERE id = %s", (user["id"],))
-    if not row or row["perfil"] != "admin":
+    """Só o perfil admin passa (o perfil vem do banco em usuario_atual)."""
+    if user["perfil"] != "admin":
         raise HTTPException(403, "Acesso restrito ao administrador.")
     return user
