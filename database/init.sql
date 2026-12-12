@@ -7,7 +7,8 @@ CREATE TABLE usuarios (
     id          SERIAL PRIMARY KEY,
     nome        VARCHAR(120) NOT NULL,
     email       VARCHAR(150) UNIQUE NOT NULL,
-    senha_hash  TEXT NOT NULL            -- bcrypt (hash unidirecional)
+    senha_hash  TEXT NOT NULL,           -- bcrypt (hash unidirecional)
+    perfil      VARCHAR(20) NOT NULL DEFAULT 'atendente' CHECK (perfil IN ('admin', 'atendente'))
 );
 
 CREATE TABLE clientes (
@@ -38,16 +39,16 @@ CREATE TABLE agendamentos (
 
 -- Carga inicial (seed)
 
-INSERT INTO usuarios (nome, email, senha_hash) VALUES
-  ('Administrador', 'admin@autocenter.com', '$2b$12$SKrnN5uZ.3jQtCu4bTbsy.o8b/CnNmYOL/ls5smQQIZhpye9M3RTi'),
-  ('Ana Atendente', 'atendente@autocenter.com', '$2b$12$DU35oWh3bV05AExkU/kcGOY2mUCykviTOnrvIStRu7S/.g4rFR1Mi'),
-  ('Gerente Geral', 'gerente@autocenter.com', '$2b$12$nP4L9xRha68cHAg.52aa5ex05Hctplr.PxJq.ThN3W5ZlbRlI23cK');
+INSERT INTO usuarios (nome, email, senha_hash, perfil) VALUES
+  ('Administrador', 'admin@autocenter.com', '$2b$12$oD4tEePmH1vbSPQw5Zt.s.vh271Tnd8zufz91s31DzpspwGpaXyoK', 'admin'),
+  ('Ana Atendente', 'atendente@autocenter.com', '$2b$12$aSvk1UCmg9RIT4ksJ74PFeXsNI7Bs4xHnuoLpzqGQbV56xv3.gBxC', 'atendente'),
+  ('Gerente Geral', 'gerente@autocenter.com', '$2b$12$RiKCZF/y3HdRNBzINADpmOqiVy4Ody7vm8xIMOuOtI85u8gtYKqpC', 'admin');
 
 INSERT INTO clientes (nome, cpf_criptografado, telefone, email) VALUES
-  ('João Pereira', 'gAAAAABrGImg8kLHPLz0eLwF_cugCZ8MTKu3ScDZXpGzEIwYNcUHN_AeQ6g3sYOYUAvrd8l75UcDhrY9N9b4vVTsb76XdI1p4w==', '(11) 98765-4321', 'joao.pereira@email.com'),
-  ('Mariana Souza', 'gAAAAABrGImgFjG7U11SWOKBWooUko2qHj34ALX923-ZpUS4VouoVxi0j6jEjm3k2bMhEO4BM2s7S-yeQCr95wE1LHodxALJ7w==', '(11) 97654-3210', 'mariana.souza@email.com'),
-  ('Carlos Almeida', 'gAAAAABrGImguAhD4-KJCq5L5I1R9XjFjY0E9bjedxM8gyIEZ-yxDNdoeCV6Cv8Gb27TAIjeMP3OXIOmnrE8ya6aEb4JkScPgg==', '(19) 99876-5432', 'carlos.almeida@email.com'),
-  ('Fernanda Lima', 'gAAAAABrGImgVZZWq9rBF_6D7aNqxY-YjEKewgq8IrzfjgU6pRna6NLEq4IbJRoaRZa6goxgna_WxRa95zsUzqnkPYfq2rMdyg==', '(11) 96543-2109', 'fernanda.lima@email.com');
+  ('João Pereira', 'gAAAAABrHKDMd9KeAcENkkpFqq7z4_nqcEUthuSTl5dgEsvrUAqfl90yXPELM8wAG63Loc65W9qFdJ-X0DUGKRPrDiUt91cZOQ==', '(11) 98765-4321', 'joao.pereira@email.com'),
+  ('Mariana Souza', 'gAAAAABrHKDMrkxVTF0AxphmISY4JTUx2czFntFQZNVkbG7y6rhc-Tsk-IJeRguiNMOx7_jZedNv3-2hOcpY1uzDMW4Vc2LCFA==', '(11) 97654-3210', 'mariana.souza@email.com'),
+  ('Carlos Almeida', 'gAAAAABrHKDMn8yxakGnsc7Bau0RCv_fvrgUlMuElIvQXY1vmrnKcHJY9t38o8H5-CayKkXLvqNCPdNzG5fLWumpbkGsMZj5ow==', '(19) 99876-5432', 'carlos.almeida@email.com'),
+  ('Fernanda Lima', 'gAAAAABrHKDMwrLiYKkxeR4sfiQC6WKZtmtHQHs_Ahb3yxO6ej2htJSTr7MzxSxtJLTl5QYeyJV8E9xKFoG--9kZTlaM-97aPA==', '(11) 96543-2109', 'fernanda.lima@email.com');
 
 INSERT INTO veiculos (cliente_id, placa, marca, modelo, ano) VALUES
   (1, 'ABC1D23', 'Fiat', 'Argo', 2021),
