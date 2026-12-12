@@ -24,7 +24,7 @@ def login_page(request: Request):
 
 @router.post("/login", response_class=HTMLResponse)
 def login(request: Request, email: str = Form(...), senha: str = Form(...)):
-    u = fetch_one("SELECT id, nome, email, senha_hash FROM usuarios WHERE email = %s",
+    u = fetch_one("SELECT id, nome, email, senha_hash, perfil FROM usuarios WHERE email = %s",
                   (email.strip().lower(),))
     # compara sempre um hash (mesmo sem usuário) e devolve mensagem única: não revela qual campo errou
     ok = verificar_senha(senha, u["senha_hash"] if u else _DUMMY_HASH)
