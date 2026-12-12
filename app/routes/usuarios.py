@@ -11,7 +11,7 @@ from app.security import hash_senha, somente_admin, usuario_atual
 from app.templating import templates
 
 router = APIRouter()
-PERFIS = ("admin", "atendente")
+PERFIS = ("admin", "usuario")
 EMAIL_RE = r"^[^@\s]+@[^@\s]+\.[^@\s]+$"
 MSG_ULTIMO_ADMIN = "É preciso manter ao menos um administrador."
 

@@ -70,7 +70,7 @@ def formatar_cpf(d: str) -> str:
 def criar_token(user: dict) -> str:
     exp = datetime.now(timezone.utc) + timedelta(minutes=session_minutes())
     payload = {"sub": str(user["id"]), "nome": user["nome"], "email": user["email"],
-               "perfil": user.get("perfil", "atendente"), "exp": exp}
+               "perfil": user.get("perfil", "usuario"), "exp": exp}
     return jwt.encode(payload, os.environ["JWT_SECRET"], algorithm=ALGORITHM)
 
 

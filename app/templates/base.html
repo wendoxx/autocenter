@@ -10,7 +10,7 @@
       <span class="text-xs bg-brand px-2 py-1 rounded">AutoCenter Express | Projeto Técnico SENAI-SP</span>
     </div>
     <div class="flex flex-wrap items-center gap-4 text-sm">
-      <span>{{ user.nome }} · {{ user.email }} ({{ user.perfil }})</span>
+      <span>{{ user.nome }} · {{ user.email }} ({{ 'Administrador' if user.perfil == 'admin' else 'Usuário' }})</span>
       <span>Sessão expira em <b id="timer">--:--</b></span>
       <form method="post" action="/logout"><button class="bg-brand hover:bg-red-700 px-3 py-1 rounded font-semibold">Sair</button></form>
     </div>

@@ -9,7 +9,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from app.security import cifrar_cpf, hash_senha  # noqa: E402
 
 SENHA = "Senai@2026"
-usuarios = [("Administrador", "admin@autocenter.com", "admin"), ("Ana Atendente", "atendente@autocenter.com", "atendente"),
+usuarios = [("Administrador", "admin@autocenter.com", "admin"), ("Ana Atendente", "atendente@autocenter.com", "usuario"),
             ("Gerente Geral", "gerente@autocenter.com", "admin")]
 clientes = [("João Pereira", "52998224725", "(11) 98765-4321", "joao.pereira@email.com"),
             ("Mariana Souza", "11144477735", "(11) 97654-3210", "mariana.souza@email.com"),
@@ -32,7 +32,8 @@ CREATE TABLE usuarios (
     nome        VARCHAR(120) NOT NULL,
     email       VARCHAR(150) UNIQUE NOT NULL,
     senha_hash  TEXT NOT NULL,           -- bcrypt (hash unidirecional)
-    perfil      VARCHAR(20) NOT NULL DEFAULT 'atendente' CHECK (perfil IN ('admin', 'atendente'))
+    perfil      VARCHAR(20) NOT NULL DEFAULT 'usuario',
+    CONSTRAINT usuarios_perfil_chk CHECK (perfil IN ('admin', 'usuario'))
 );
 
 CREATE TABLE clientes (

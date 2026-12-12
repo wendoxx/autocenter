@@ -9,7 +9,7 @@
   <div><label class="text-sm">Senha inicial (mín. 8)</label><input id="senha" type="password" required minlength="8" class="w-full border rounded px-3 py-2"></div>
   <div><label class="text-sm">Perfil</label>
     <select id="perfil" class="w-full border rounded px-3 py-2">
-      <option value="atendente">Atendente</option><option value="admin">Administrador</option>
+      <option value="usuario">Usuário</option><option value="admin">Administrador</option>
     </select></div>
   <button class="bg-brand hover:bg-red-700 text-white font-semibold px-4 py-2 rounded">Criar conta</button>
   <p id="erro" class="md:col-span-5 text-sm text-red-700"></p>
@@ -22,7 +22,7 @@
     <tbody>
     {% for u in usuarios %}
       <tr class="border-t"><td class="p-3">{{ u.nome }}</td><td class="p-3">{{ u.email }}</td>
-      <td class="p-3"><span class="px-2 py-1 rounded {{ 'bg-red-100 text-red-800' if u.perfil == 'admin' else 'bg-slate-100' }}">{{ u.perfil }}</span></td>
+      <td class="p-3"><span class="px-2 py-1 rounded {{ 'bg-red-100 text-red-800' if u.perfil == 'admin' else 'bg-slate-100' }}">{{ 'Administrador' if u.perfil == 'admin' else 'Usuário' }}</span></td>
       <td class="p-3 text-right whitespace-nowrap">
         <button onclick="editar({{ u.id }})" class="text-brand font-semibold">Editar</button>
         {% if u.id != user.id %}<button onclick="excluir({{ u.id }})" class="ml-3 text-slate-600 hover:text-red-700 font-semibold">Excluir</button>{% endif %}
@@ -40,7 +40,7 @@
     <div><label class="text-sm">E-mail</label><input id="e_email" type="email" required class="w-full border rounded px-3 py-2"></div>
     <div><label class="text-sm">Perfil</label>
       <select id="e_perfil" class="w-full border rounded px-3 py-2">
-        <option value="atendente">Atendente</option><option value="admin">Administrador</option>
+        <option value="usuario">Usuário</option><option value="admin">Administrador</option>
       </select></div>
     <div><label class="text-sm">Nova senha (deixe em branco para manter)</label>
       <input id="e_senha" type="password" minlength="8" autocomplete="new-password" class="w-full border rounded px-3 py-2"></div>
