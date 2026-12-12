@@ -5,7 +5,9 @@ from datetime import datetime, timedelta, timezone
 import bcrypt
 import jwt
 from cryptography.fernet import Fernet, InvalidToken
-from fastapi import Request
+from fastapi import Depends, HTTPException, Request
+
+from app.database import fetch_one
 
 COOKIE_NAME = "access_token"
 ALGORITHM = "HS256"
@@ -67,7 +69,8 @@ def formatar_cpf(d: str) -> str:
 # ---------- JWT ----------
 def criar_token(user: dict) -> str:
     exp = datetime.now(timezone.utc) + timedelta(minutes=session_minutes())
-    payload = {"sub": str(user["id"]), "nome": user["nome"], "email": user["email"], "exp": exp}
+    payload = {"sub": str(user["id"]), "nome": user["nome"], "email": user["email"],
+               "perfil": user.get("perfil", "atendente"), "exp": exp}
     return jwt.encode(payload, os.environ["JWT_SECRET"], algorithm=ALGORITHM)
 
 
@@ -87,4 +90,14 @@ def usuario_atual(request: Request) -> dict:
         raise AuthRedirect(True)
     except jwt.InvalidTokenError:
         raise AuthRedirect(False)
-    return {"id": int(p["sub"]), "nome": p["nome"], "email": p["email"], "exp": p["exp"]}
+    return {"id": int(p["sub"]), "nome": p["nome"], "email": p["email"],
+            "perfil": p.get("perfil", "atendente"), "exp": p["exp"]}
+
+
+def somente_admin(user: dict = Depends(usuario_atual)) -> dict:
+    """Só o perfil admin passa. O perfil é conferido NO BANCO (não apenas no token):
+    se um admin for rebaixado, o bloqueio vale já na próxima requisição."""
+    row = fetch_one("SELECT perfil FROM usuarios WHERE id = %s", (user["id"],))
+    if not row or row["perfil"] != "admin":
+        raise HTTPException(403, "Acesso restrito ao administrador.")
+    return user
