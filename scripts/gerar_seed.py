@@ -14,7 +14,7 @@ usuarios = [("Administrador", "admin@autocenter.com"), ("Ana Atendente", "atende
 clientes = [("João Pereira", "52998224725", "(11) 98765-4321", "joao.pereira@email.com"),
             ("Mariana Souza", "11144477735", "(11) 97654-3210", "mariana.souza@email.com"),
             ("Carlos Almeida", "12345678909", "(19) 99876-5432", "carlos.almeida@email.com"),
-            ("Fernanda Lima", "39053344705", "(11) 96543-2109", "fernanda.lima@email.com")]
+            ("Maria Eduarda", "39053344705", "(11) 96543-2109", "maria.eduarda@email.com")]
 veiculos = [(1, "ABC1D23", "Fiat", "Argo", 2021), (2, "BRA2E19", "Volkswagen", "Gol", 2019),
             (3, "QWE4R56", "Chevrolet", "Onix", 2022), (4, "JKL7M89", "Toyota", "Corolla", 2020)]
 agend = [(1, 1, "2026-12-15 09:00", "Troca de óleo e filtros", "Agendado"),

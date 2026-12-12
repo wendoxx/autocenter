@@ -1,6 +1,3 @@
--- AutoCenter Express | Projeto Técnico SENAI-SP
--- Cole este script inteiro no SQL Editor do Supabase e clique em RUN.
--- ATENÇÃO: recria as tabelas (apaga dados existentes).
 DROP TABLE IF EXISTS agendamentos, veiculos, clientes, usuarios CASCADE;
 
 CREATE TABLE usuarios (
@@ -48,7 +45,7 @@ INSERT INTO clientes (nome, cpf_criptografado, telefone, email) VALUES
   ('João Pereira', 'gAAAAABrHKDMd9KeAcENkkpFqq7z4_nqcEUthuSTl5dgEsvrUAqfl90yXPELM8wAG63Loc65W9qFdJ-X0DUGKRPrDiUt91cZOQ==', '(11) 98765-4321', 'joao.pereira@email.com'),
   ('Mariana Souza', 'gAAAAABrHKDMrkxVTF0AxphmISY4JTUx2czFntFQZNVkbG7y6rhc-Tsk-IJeRguiNMOx7_jZedNv3-2hOcpY1uzDMW4Vc2LCFA==', '(11) 97654-3210', 'mariana.souza@email.com'),
   ('Carlos Almeida', 'gAAAAABrHKDMn8yxakGnsc7Bau0RCv_fvrgUlMuElIvQXY1vmrnKcHJY9t38o8H5-CayKkXLvqNCPdNzG5fLWumpbkGsMZj5ow==', '(19) 99876-5432', 'carlos.almeida@email.com'),
-  ('Fernanda Lima', 'gAAAAABrHKDMwrLiYKkxeR4sfiQC6WKZtmtHQHs_Ahb3yxO6ej2htJSTr7MzxSxtJLTl5QYeyJV8E9xKFoG--9kZTlaM-97aPA==', '(11) 96543-2109', 'fernanda.lima@email.com');
+  ('Maria Eduarda', 'gAAAAABrHKDMwrLiYKkxeR4sfiQC6WKZtmtHQHs_Ahb3yxO6ej2htJSTr7MzxSxtJLTl5QYeyJV8E9xKFoG--9kZTlaM-97aPA==', '(11) 96543-2109', 'maria.eduarda@email.com');
 
 INSERT INTO veiculos (cliente_id, placa, marca, modelo, ano) VALUES
   (1, 'ABC1D23', 'Fiat', 'Argo', 2021),
